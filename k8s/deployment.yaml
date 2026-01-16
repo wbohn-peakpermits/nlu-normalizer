@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nlu-normalizer
+  labels:
+    app: nlu-normalizer
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nlu-normalizer
+  template:
+    metadata:
+      labels:
+        app: nlu-normalizer
+    spec:
+      nodeSelector:
+        node-role: extraction
+      containers:
+        - name: nlu-normalizer
+          image: nlu-normalizer:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+              protocol: TCP
+          env:
+            - name: ANTHROPIC_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: anthropic-api-key
+                  key: api-key
+          envFrom:
+            - configMapRef:
+                name: nlu-normalizer-config
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "100m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3

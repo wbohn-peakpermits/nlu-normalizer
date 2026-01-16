@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nlu-normalizer-config
+data:
+  # Logging level
+  LOG_LEVEL: "INFO"
+  # Claude model to use (can be overridden)
+  CLAUDE_MODEL: "claude-sonnet-4-20250514"
+  # Embedding configuration
+  NLU_EMBEDDINGS_ENABLED: "true"
+  NLU_EMBEDDING_MODEL: "sentence-transformers/all-MiniLM-L6-v2"
+  NLU_DEVICE: "auto"
+  NLU_EMBEDDING_THRESHOLD_HIGH: "0.85"
+  NLU_EMBEDDING_THRESHOLD_MEDIUM: "0.70"
